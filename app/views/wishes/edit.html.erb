@@ -5,7 +5,7 @@
   <%= render "form", wish: @wish %>
 
   <hr style="border: none; border-top: 1px solid var(--accent); margin: 1.5rem 0;">
-  <div style="display: flex; justify-content: space-between; align-items: center;">
+  <div class="wish-delete-row">
     <span style="font-size: 0.9rem; color: var(--text-muted);">Больше не актуально?</span>
     <%= button_to "Удалить желание", @wish, method: :delete, class: "btn btn-danger btn-sm" %>
   </div>

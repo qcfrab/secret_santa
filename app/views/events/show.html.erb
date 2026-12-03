@@ -1,7 +1,7 @@
 <p><%= link_to "← К списку игр", events_path %></p>
 
 <div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+  <div class="event-header">
     <h1 style="margin-bottom: 0.25rem;"><%= @event.name %></h1>
     <span class="badge <%= @event.drawn? ? 'badge-drawn' : 'badge-waiting' %>">
       <%= @event.drawn? ? "✓ Жеребьёвка проведена" : "⏳ Набор участников" %>
@@ -108,7 +108,7 @@
 <% end %>
 
 <% if current_user == @event.organizer %>
-  <div data-controller="modal" style="margin-top: 2.5rem; display: flex; justify-content: flex-end;">
+  <div data-controller="modal" class="event-danger-actions">
     <button type="button" class="btn btn-danger btn-sm" data-action="click->modal#open" onclick="document.getElementById('delete-modal')?.showModal()">
       Удалить игру
     </button>
@@ -127,7 +127,7 @@
     </dialog>
   </div>
 <% elsif @event.before_draw? && @participation.present? %>
-  <div data-controller="modal" style="margin-top: 2.5rem; display: flex; justify-content: flex-end;">
+  <div data-controller="modal" class="event-danger-actions">
     <button type="button" class="btn btn-danger btn-sm" data-action="click->modal#open" onclick="const d = document.getElementById('leave-modal'); if (d && !d.open) d.showModal()">
       Покинуть игру
     </button>
