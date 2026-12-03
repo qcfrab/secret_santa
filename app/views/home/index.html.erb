@@ -1,140 +1,45 @@
-<!-- 1. Главный экран сайта -->
-<section class="hero">
+<section class="hero hero-decorated">
+  <svg class="hero-ornament hero-ornament-left" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M18 96C34 72 52 50 86 24" stroke="var(--secondary)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M36 74L22 58M50 58L35 42M64 44L52 30" stroke="var(--secondary)" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M40 72L58 68M54 56L72 54M68 42L84 42" stroke="var(--secondary)" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="44" cy="60" r="3.5" fill="var(--primary)"/>
+    <circle cx="66" cy="48" r="3" fill="var(--primary)"/>
+    <path d="M24 26L26.5 32.5L33 35L26.5 37.5L24 44L21.5 37.5L15 35L21.5 32.5Z" fill="var(--accent)"/>
+  </svg>
+
+  <svg class="hero-ornament hero-ornament-right" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <rect x="44" y="48" width="44" height="38" rx="5" fill="var(--accent-light)" stroke="var(--primary)" stroke-width="2"/>
+    <rect x="40" y="38" width="52" height="12" rx="4" fill="var(--bg-surface)" stroke="var(--primary)" stroke-width="2"/>
+    <path d="M66 38V86" stroke="var(--primary)" stroke-width="2.5"/>
+    <path d="M66 38C58 28 48 30 52 38M66 38C74 28 84 30 80 38" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M28 24L30 29L35 31L30 33L28 38L26 33L21 31L26 29Z" fill="var(--secondary)" opacity="0.7"/>
+    <circle cx="96" cy="24" r="2.5" fill="var(--accent)"/>
+  </svg>
+
   <span class="badge badge-waiting" style="margin-bottom: 1rem;">Сезон подарков открыт</span>
-  <h1>Тайный Санта для друзей и коллег</h1>
-  <p>Создавайте закрытые комнаты, проводите автоматическую жеребьёвку, делитесь вишлистами с картинками и общайтесь в анонимном чате.</p>
+  <h1>Тайный Санта для друзей, семьи и коллег</h1>
+  <p>
+    Организуйте обмен подарками без лишних хлопот: создайте закрытую игру, соберите вишлисты участников,
+    проведите честную жеребьёвку и общайтесь с получателем в анонимном чате.
+  </p>
   <div class="hero-actions">
     <% if user_signed_in? %>
-      <%= link_to "Перейти к моим играм", events_path, class: "btn btn-primary" %>
-      <%= link_to "Заполнить мой вишлист", wishes_path, class: "btn btn-secondary" %>
+      <%= link_to "Мои игры", events_path, class: "btn btn-primary" %>
+      <%= link_to "+ Создать игру", new_event_path, class: "btn btn-secondary" %>
+      <%= link_to "Мой вишлист", wishes_path, class: "btn btn-outline" %>
     <% else %>
-      <%= link_to "Начать игру", new_user_registration_path, class: "btn btn-primary" %>
-      <%= link_to "Войти в аккаунт", new_user_session_path, class: "btn btn-outline" %>
+      <%= link_to "Зарегистрироваться", new_user_registration_path, class: "btn btn-primary" %>
+      <%= link_to "Войти", new_user_session_path, class: "btn btn-outline" %>
     <% end %>
   </div>
 </section>
 
-<!-- 2. ВИТРИНА UI-КОМПОНЕНТОВ (Для показа преподавателю) -->
-<section class="ui-kit-showcase" style="margin-top: 3.5rem;">
-  <div class="page-header">
-    <div>
-      <h1>UI-кит: все элементы кор-функционала</h1>
-      <p style="color: var(--text-muted); margin-bottom: 0;">Демонстрация типографики, кнопок, карточек вишлиста с картинками, пагинации, форм и чата</p>
-    </div>
-  </div>
-
-  <!-- 2.1. Палитра и Кнопки -->
-  <div class="card">
-    <h2>1. Кнопки, бейджи и статусы игры</h2>
-    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1.25rem;">
-      <button type="button" class="btn btn-primary">Главная кнопка (#9F424C)</button>
-      <button type="button" class="btn btn-secondary">Дополнительная (#526B58)</button>
-      <button type="button" class="btn btn-outline">Контурная кнопка</button>
-      <button type="button" class="btn btn-danger btn-sm">Удалить</button>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
-      <span class="badge badge-waiting">⏳ Набор участников</span>
-      <span class="badge badge-drawn">✓ Жеребьёвка проведена</span>
-      <span class="participant-chip organizer">Анна ★ организатор</span>
-      <span class="participant-chip">Максим</span>
-      <span class="participant-chip">Екатерина</span>
-    </div>
-  </div>
-
-  <!-- 2.2. Вишлист с картинками и пагинацией -->
-  <h2>2. Карточки вишлиста</h2>
-  <div class="wishes-grid">
-    <div class="wish-card">
-      <div class="wish-image-wrap">
-        <img src="https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80" alt="Книга" class="wish-image">
-      </div>
-      <div class="wish-body">
-        <h3 class="wish-title">Артбук по любимой игре</h3>
-        <p class="wish-desc">В твёрдом переплёте, желательно на английском или русском языке.</p>
-        <div class="wish-actions">
-          <a href="#" class="btn btn-outline btn-sm">Где купить ↗</a>
-          <a href="#" class="btn btn-secondary btn-sm">Изменить</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="wish-card">
-      <div class="wish-image-wrap">
-        <img src="https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=600&q=80" alt="Кружка" class="wish-image">
-      </div>
-      <div class="wish-body">
-        <h3 class="wish-title">Керамическая кружка ручной работы</h3>
-        <p class="wish-desc">Тёплых природных оттенков, объёмом от 350 мл для какао.</p>
-        <div class="wish-actions">
-          <a href="#" class="btn btn-outline btn-sm">Где купить ↗</a>
-          <a href="#" class="btn btn-secondary btn-sm">Изменить</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="wish-card">
-      <div class="wish-image-wrap">
-        <span class="wish-placeholder">🎁</span>
-      </div>
-      <div class="wish-body">
-        <h3 class="wish-title">Набор новогодних сладостей</h3>
-        <p class="wish-desc">Любой бельгийский или горький шоколад, имбирное печенье.</p>
-        <div class="wish-actions">
-          <span class="badge">Без ссылки</span>
-          <a href="#" class="btn btn-secondary btn-sm">Изменить</a>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <nav class="pagination">
-    <a href="#" class="page-link disabled">← Назад</a>
-    <a href="#" class="page-link active">1</a>
-    <a href="#" class="page-link">2</a>
-    <a href="#" class="page-link">3</a>
-    <a href="#" class="page-link">Вперёд →</a>
-  </nav>
-
-  <!-- 2.3. Анонимный чат Санты и получателя -->
-  <h2>3. Анонимный чат</h2>
-  <div class="chat-box">
-    <div class="chat-messages">
-      <div class="chat-bubble">
-        <small>Ваш Тайный Санта</small>
-        <p>Привет! Какой цвет шарфа тебе больше нравится?</p>
-      </div>
-      <div class="chat-bubble mine">
-        <small>Вы</small>
-        <p>Привет, изумрудный будет просто супер</p>
-      </div>
-    </div>
-    <div class="field">
-      <textarea rows="2" placeholder="Напишите сообщение..."></textarea>
-    </div>
-    <button type="button" class="btn btn-primary">Отправить сообщение</button>
-  </div>
-
-  <!-- 2.4. Форма создания игры / желания -->
-  <h2>4. Формы ввода и инвайт-ссылки</h2>
-  <div class="card">
-    <div class="field">
-      <label>Название игры</label>
-      <input type="text">
-    </div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-      <div class="field">
-        <label>Бюджет подарка, ₽</label>
-        <input type="number">
-      </div>
-      <div class="field">
-        <label>Дата обмена подарками</label>
-        <input type="date">
-      </div>
-    </div>
-    <div class="field">
-      <label>Ссылка-приглашение</label>
-      <input type="text" value="https://secret-santa.local/join/santa-invite" readonly>
-    </div>
-    <button type="button" class="btn btn-primary">Сохранить настройки</button>
-  </div>
-</section>
+<div class="festive-divider" aria-hidden="true">
+  <span class="festive-divider-line"></span>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <path d="M12 2V22M3.34 7L20.66 17M20.66 7L3.34 17" stroke="var(--secondary)" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="12" cy="12" r="2.2" fill="var(--primary)"/>
+  </svg>
+  <span class="festive-divider-line"></span>
+</div>
