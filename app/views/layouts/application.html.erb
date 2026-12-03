@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <title><%= content_for(:title) || "Тайный Санта" %></title>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="Secret Santa">
   <meta name="mobile-web-app-capable" content="yes">
@@ -26,7 +26,9 @@
 </head>
 
 <body>
-<header class="navbar">
+<header class="navbar"
+        data-controller="mobile-menu modal"
+        data-action="click@window->mobile-menu#closeOnOutsideClick keydown.esc@window->mobile-menu#close turbo:before-cache@document->mobile-menu#close">
   <div class="navbar-inner">
     <%= link_to "Тайный Санта", root_path, class: "navbar-brand" %>
 
@@ -37,12 +39,12 @@
       </div>
       <div class="nav-user">
         <div class="user-dropdown"
-             data-controller="dropdown modal"
+             data-controller="dropdown"
              data-action="click@window->dropdown#closeOnOutsideClick keydown.esc@window->dropdown#close">
           <button type="button"
                   class="user-dropdown-trigger"
                   data-dropdown-target="trigger"
-                  data-action="click->dropdown#toggle"
+                  data-action="click->dropdown#toggle click->mobile-menu#close"
                   aria-haspopup="true"
                   aria-expanded="false">
             <span><%= current_user.display_name %></span>
@@ -62,37 +64,56 @@
               Удалить аккаунт
             </button>
           </div>
-
-          <dialog id="delete-account-modal"
-                  class="modal-dialog"
-                  data-modal-target="dialog"
-                  data-action="click->modal#backdropClose"
-                  onclick="if (event.target === this) this.close()">
-            <div class="modal-card">
-              <h3 class="modal-title">Удаление аккаунта</h3>
-              <p class="modal-body">Вы уверены, что хотите удалить аккаунт? Все ваши данные, вишлист и организованные игры будут безвозвратно удалены.</p>
-              <div class="modal-actions">
-                <button type="button"
-                        class="btn btn-outline btn-sm"
-                        data-action="click->modal#close"
-                        onclick="this.closest('dialog').close()">
-                  Отменить
-                </button>
-                <%= button_to "Удалить", registration_path(:user), method: :delete, class: "btn btn-danger btn-sm" %>
-              </div>
-            </div>
-          </dialog>
         </div>
 
         <%= button_to "Выйти", destroy_user_session_path, method: :delete, class: "btn btn-outline btn-sm" %>
       </div>
-    <% else %>
-      <div class="nav-links">
-        <%= link_to "Войти", new_user_session_path, class: "nav-link" %>
-        <%= link_to "Зарегистрироваться", new_user_registration_path, class: "btn btn-primary btn-sm" %>
-      </div>
+
+      <button type="button"
+              class="mobile-menu-toggle"
+              data-mobile-menu-target="button"
+              data-action="click->mobile-menu#toggle"
+              aria-label="Открыть меню"
+              aria-expanded="false"
+              aria-controls="mobile-nav-panel">
+        <span aria-hidden="true">☰</span>
+      </button>
     <% end %>
   </div>
+
+  <% if user_signed_in? %>
+    <nav id="mobile-nav-panel"
+         class="mobile-nav-panel"
+         data-mobile-menu-target="panel"
+         aria-label="Мобильное меню">
+      <div class="mobile-nav-panel-inner">
+        <%= link_to "Мои игры", events_path, class: "mobile-nav-item", data: { action: "click->mobile-menu#close" } %>
+        <%= link_to "Мой вишлист", wishes_path, class: "mobile-nav-item", data: { action: "click->mobile-menu#close" } %>
+        <div class="mobile-nav-divider" role="separator"></div>
+        <%= button_to "Выйти", destroy_user_session_path, method: :delete, class: "mobile-nav-item mobile-nav-logout", form: { class: "mobile-nav-logout-form" } %>
+      </div>
+    </nav>
+
+    <dialog id="delete-account-modal"
+            class="modal-dialog"
+            data-modal-target="dialog"
+            data-action="click->modal#backdropClose"
+            onclick="if (event.target === this) this.close()">
+      <div class="modal-card">
+        <h3 class="modal-title">Удаление аккаунта</h3>
+        <p class="modal-body">Вы уверены, что хотите удалить аккаунт? Все ваши данные, вишлист и организованные игры будут безвозвратно удалены.</p>
+        <div class="modal-actions">
+          <button type="button"
+                  class="btn btn-outline btn-sm"
+                  data-action="click->modal#close"
+                  onclick="this.closest('dialog').close()">
+            Отменить
+          </button>
+          <%= button_to "Удалить", registration_path(:user), method: :delete, class: "btn btn-danger btn-sm" %>
+        </div>
+      </div>
+    </dialog>
+  <% end %>
 </header>
 
 <main class="container <%= 'container-narrow' if devise_controller? || controller_path.start_with?('account/') %>">

@@ -22,7 +22,7 @@
     <%= form.file_field :image, accept: "image/png, image/jpeg, image/jpg, image/webp", class: "file-input" %>
   </div>
 
-  <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1.5rem;">
+  <div class="form-actions">
     <%= form.submit "Сохранить желание", class: "btn btn-primary" %>
     <%= link_to "Отмена", wishes_path, class: "btn btn-outline" %>
   </div>
