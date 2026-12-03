@@ -6,7 +6,9 @@ export default class extends Controller {
   open() {
     if (this.hasDialogTarget) {
       if (typeof this.dialogTarget.showModal === "function") {
-        this.dialogTarget.showModal()
+        if (!this.dialogTarget.open) {
+          this.dialogTarget.showModal()
+        }
       } else {
         this.dialogTarget.setAttribute("open", "")
       }

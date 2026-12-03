@@ -22,6 +22,9 @@
 body {
     margin: 0;
     padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background-color: var(--bg-main);
     color: var(--text-main);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -130,8 +133,97 @@ a:hover {
     color: var(--text-muted);
 }
 
+.user-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.user-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.user-dropdown-trigger:hover,
+.user-dropdown.is-open .user-dropdown-trigger {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.user-dropdown-caret {
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.user-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 220px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 0.4rem 0;
+    z-index: 200;
+}
+
+.user-dropdown.is-open .user-dropdown-menu {
+    display: block;
+}
+
+.user-dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.55rem 1rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-main);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.user-dropdown-item:hover {
+    background-color: var(--accent-light);
+    color: var(--primary);
+}
+
+.user-dropdown-divider {
+    height: 1px;
+    background-color: var(--accent);
+    margin: 0.45rem 0.75rem;
+}
+
+.user-dropdown-danger {
+    color: var(--danger);
+    font-weight: 600;
+    margin-top: 0.1rem;
+}
+
+.user-dropdown-danger:hover {
+    background-color: rgba(184, 58, 58, 0.1);
+    color: var(--danger);
+}
+
 /* --- Контейнеры и шапки страниц --- */
 .container {
+    width: 100%;
     max-width: 1040px;
     margin: 2.5rem auto;
     padding: 0 1.5rem;
@@ -462,6 +554,9 @@ input[readonly] {
     border-radius: 999px;
     font-size: 0.9rem;
     font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
 }
 
 .participant-chip.organizer {
@@ -469,6 +564,33 @@ input[readonly] {
     background-color: rgba(82, 107, 88, 0.1);
     color: var(--secondary);
     font-weight: 600;
+}
+
+.participant-remove {
+    display: inline-flex;
+    align-items: center;
+}
+
+.participant-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.participant-remove-btn:hover {
+    background-color: rgba(184, 58, 58, 0.14);
+    color: var(--danger);
 }
 
 /* --- Чат --- */
@@ -653,7 +775,79 @@ input[readonly] {
     padding: 3rem 2rem;
     text-align: center;
     box-shadow: var(--shadow);
-    margin-bottom: 2.5rem;
+    margin-bottom: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-decorated > *:not(.hero-ornament) {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-ornament {
+    position: absolute;
+    width: 104px;
+    height: 104px;
+    opacity: 0.72;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-ornament-left {
+    top: 0.75rem;
+    left: 0.75rem;
+}
+
+.hero-ornament-right {
+    bottom: 0.75rem;
+    right: 0.75rem;
+}
+
+@media (max-width: 680px) {
+    .hero-ornament {
+        width: 68px;
+        height: 68px;
+        opacity: 0.35;
+    }
+}
+
+.festive-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    margin: 1.75rem auto 1.25rem auto;
+    max-width: 340px;
+}
+
+.festive-divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.site-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--accent);
+    background-color: var(--bg-surface);
+    padding: 1rem 1.5rem;
+}
+
+.site-footer-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.site-footer-dot {
+    color: var(--primary);
 }
 
 .hero h1 {

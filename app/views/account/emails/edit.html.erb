@@ -1,0 +1,29 @@
+<% content_for :title, "Изменение почты" %>
+
+<h1>Изменение электронной почты</h1>
+
+<p style="color: var(--text-muted);">
+  Текущая почта: <strong><%= current_user.email %></strong>
+</p>
+
+<%= form_with model: @user, url: account_email_path, method: :patch do |f| %>
+  <div class="field">
+    <%= f.label :email, "Новая электронная почта" %>
+    <%= f.email_field :email, autofocus: true, autocomplete: "email", class: field_class(@user, :email) %>
+    <%= field_error(@user, :email) %>
+  </div>
+
+  <div class="field">
+    <%= f.label :current_password, "Текущий пароль" %>
+    <small style="display: block; color: var(--text-muted); margin-bottom: 0.3rem;">
+      (требуется для подтверждения смены почты)
+    </small>
+    <%= f.password_field :current_password, autocomplete: "current-password", class: field_class(@user, :current_password) %>
+    <%= field_error(@user, :current_password) %>
+  </div>
+
+  <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; align-items: center;">
+    <%= f.submit "Сохранить почту", class: "btn btn-primary" %>
+    <%= link_to "Назад", events_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

@@ -1,5 +1,6 @@
 class Event < ApplicationRecord
   class DrawError < StandardError; end
+  class RemoveParticipantError < StandardError; end
   MIN_PARTICIPANTS = 3
 
   belongs_to :organizer, class_name: "User"
@@ -17,13 +18,37 @@ class Event < ApplicationRecord
   before_validation :generate_invite_code, on: :create
   after_create :add_organizer_as_participant
 
+  def before_draw?
+    return false unless waiting?
+    return true if new_record?
+
+    !has_assignments?
+  end
+
   def can_draw?
-    waiting? && participations.count >= MIN_PARTICIPANTS
+    before_draw? && participations.count >= MIN_PARTICIPANTS
   end
 
   def join(user)
     return false if drawn?
     participations.find_or_create_by(user: user).persisted?
+  end
+
+  def remove_participant!(participation)
+    destroy_participation!(
+      participation,
+      drawn_message: "Нельзя удалить участника после проведения жеребьёвки",
+      organizer_message: "Нельзя удалить организатора игры"
+    )
+  end
+
+  def leave!(user)
+    participation = participations.find_by(user: user)
+    destroy_participation!(
+      participation,
+      drawn_message: "Нельзя покинуть игру после проведения жеребьёвки",
+      organizer_message: "Организатор не может покинуть игру"
+    )
   end
 
   def draw!
@@ -43,6 +68,24 @@ class Event < ApplicationRecord
   end
 
   private
+
+  def destroy_participation!(participation, drawn_message:, organizer_message:)
+    transaction do
+      lock!
+      raise RemoveParticipantError, drawn_message unless before_draw?
+      raise RemoveParticipantError, "Участник не найден в этой игре" unless participation&.event_id == id
+      raise RemoveParticipantError, organizer_message if participation.user_id == organizer_id
+
+      participation.destroy!
+    end
+  end
+
+  def has_assignments?
+    participation_ids_scope = participations.select(:id)
+    Assignment.where(santa_participation_id: participation_ids_scope)
+              .or(Assignment.where(giftee_participation_id: participation_ids_scope))
+              .exists?
+  end
 
   def generate_invite_code
     self.invite_code ||= SecureRandom.alphanumeric(8).downcase

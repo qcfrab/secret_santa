@@ -15,4 +15,22 @@ class ParticipationsController < ApplicationController
 
     redirect_to assignment_path(assignment)
   end
+
+  def destroy
+    @event = current_user.organized_events.find(params[:event_id])
+    @participation = @event.participations.includes(:user).find(params[:id])
+    removed_name = @participation.user.display_name
+
+    @event.remove_participant!(@participation)
+
+    respond_to do |format|
+      format.html { redirect_to @event, notice: "Участник #{removed_name} удалён из игры", status: :see_other }
+      format.turbo_stream { redirect_to @event, notice: "Участник #{removed_name} удалён из игры", status: :see_other }
+    end
+  rescue Event::RemoveParticipantError => e
+    respond_to do |format|
+      format.html { redirect_to @event, alert: e.message, status: :see_other }
+      format.turbo_stream { redirect_to @event, alert: e.message, status: :see_other }
+    end
+  end
 end

@@ -1,0 +1,23 @@
+<% content_for :title, "Изменение никнейма" %>
+
+<h1>Изменение никнейма</h1>
+
+<p style="color: var(--text-muted);">
+  Текущий никнейм: <strong><%= current_user.nickname %></strong>
+</p>
+
+<%= form_with model: @user, url: account_nickname_path, method: :patch do |f| %>
+  <div class="field">
+    <%= f.label :nickname, "Новый никнейм" %>
+    <%= f.text_field :nickname, autofocus: true, autocomplete: "username", class: field_class(@user, :nickname), placeholder: "santa_2026" %>
+    <small style="display: block; color: var(--text-muted); margin-top: 0.35rem;">
+      От 2 до 30 символов: только латинские буквы, цифры и знак подчёркивания (_).
+    </small>
+    <%= field_error(@user, :nickname) %>
+  </div>
+
+  <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; align-items: center;">
+    <%= f.submit "Сохранить никнейм", class: "btn btn-primary" %>
+    <%= link_to "Назад", events_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

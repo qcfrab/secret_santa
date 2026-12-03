@@ -9,12 +9,10 @@ class Message < ApplicationRecord
   scope :from_santa, -> { where(from_santa: true) }
   scope :from_giftee, -> { where(from_santa: false) }
 
-  # Returns the User who sent the message
   def sender
     from_santa? ? assignment.santa : assignment.giftee
   end
 
-  # Returns the User who receives the message
   def recipient
     from_santa? ? assignment.giftee : assignment.santa
   end

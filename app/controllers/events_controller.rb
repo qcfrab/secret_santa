@@ -7,7 +7,8 @@ class EventsController < ApplicationController
 
   def show
     @event = current_user.events.find(params[:id])
-    @participation = @event.participations.find_by(user: current_user)
+    @participations = @event.participations.includes(:user).order(:created_at, :id)
+    @participation = @participations.find { |p| p.user_id == current_user.id }
     @santa_assignment = @participation&.assignment_as_santa
     @giftee_assignment = @participation&.assignment_as_giftee
     @santa_participation = @santa_assignment
@@ -33,6 +34,21 @@ class EventsController < ApplicationController
     redirect_to @event, notice: "Жеребьёвка проведена"
   rescue Event::DrawError => e
     redirect_to @event, alert: e.message
+  end
+
+  def leave
+    @event = current_user.events.find(params[:id])
+    @event.leave!(current_user)
+
+    respond_to do |format|
+      format.html { redirect_to events_path, notice: "Вы покинули игру «#{@event.name}»", status: :see_other }
+      format.turbo_stream { redirect_to events_path, notice: "Вы покинули игру «#{@event.name}»", status: :see_other }
+    end
+  rescue Event::RemoveParticipantError => e
+    respond_to do |format|
+      format.html { redirect_to @event, alert: e.message, status: :see_other }
+      format.turbo_stream { redirect_to @event, alert: e.message, status: :see_other }
+    end
   end
 
   def destroy

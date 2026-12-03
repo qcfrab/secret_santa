@@ -454,9 +454,7 @@ class SecretSantaTest < ActionDispatch::IntegrationTest
       end
     end
 
-    # ==========================================================================
     # 5. EVENT DELETION & CASCADE CLEANUP
-    # ==========================================================================
     describe "Event Deletion & Cascade Cleanup" do
       let(:organizer) { create(:user) }
       let(:alice)     { create(:user) }
