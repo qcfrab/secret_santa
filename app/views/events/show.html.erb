@@ -126,4 +126,23 @@
       </div>
     </dialog>
   </div>
+<% elsif @event.before_draw? && @participation.present? %>
+  <div data-controller="modal" style="margin-top: 2.5rem; display: flex; justify-content: flex-end;">
+    <button type="button" class="btn btn-danger btn-sm" data-action="click->modal#open" onclick="const d = document.getElementById('leave-modal'); if (d && !d.open) d.showModal()">
+      Покинуть игру
+    </button>
+
+    <dialog id="leave-modal" class="modal-dialog" data-modal-target="dialog" data-action="click->modal#backdropClose" onclick="if (event.target === this) this.close()">
+      <div class="modal-card">
+        <h3 class="modal-title">Выход из игры</h3>
+        <p class="modal-body">Вы уверены, что хотите покинуть игру «<%= @event.name %>»?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-action="click->modal#close" onclick="this.closest('dialog').close()">
+            Отмена
+          </button>
+          <%= button_to "Покинуть", leave_event_path(@event), method: :delete, class: "btn btn-danger btn-sm" %>
+        </div>
+      </div>
+    </dialog>
+  </div>
 <% end %>

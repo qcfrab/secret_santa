@@ -36,6 +36,21 @@ class EventsController < ApplicationController
     redirect_to @event, alert: e.message
   end
 
+  def leave
+    @event = current_user.events.find(params[:id])
+    @event.leave!(current_user)
+
+    respond_to do |format|
+      format.html { redirect_to events_path, notice: "Вы покинули игру «#{@event.name}»", status: :see_other }
+      format.turbo_stream { redirect_to events_path, notice: "Вы покинули игру «#{@event.name}»", status: :see_other }
+    end
+  rescue Event::RemoveParticipantError => e
+    respond_to do |format|
+      format.html { redirect_to @event, alert: e.message, status: :see_other }
+      format.turbo_stream { redirect_to @event, alert: e.message, status: :see_other }
+    end
+  end
+
   def destroy
     @event = current_user.organized_events.find(params[:id])
     @event.destroy

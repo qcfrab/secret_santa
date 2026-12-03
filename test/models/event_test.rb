@@ -162,4 +162,54 @@ class EventTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "leave! позволяет обычному участнику покинуть игру до жеребьёвки" do
+    alice = create_user
+    wish = alice.wishes.create!(title: "Термос")
+    @event.join(alice)
+    alice_participation = @event.participations.find_by!(user: alice)
+
+    other_event = Event.create!(name: "Команда 2026", organizer: create_user)
+    other_event.join(alice)
+    other_event.join(create_user)
+    other_event.draw!
+
+    assert_difference("Participation.count", -1) do
+      assert_no_difference("Wish.count") do
+        assert_no_difference("User.count") do
+          @event.leave!(alice)
+        end
+      end
+    end
+
+    assert_not Participation.exists?(alice_participation.id)
+    assert_not_includes @event.users.reload, alice
+    assert alice.reload.persisted?
+    assert wish.reload.persisted?
+    assert_includes other_event.users.reload, alice
+  end
+
+  test "leave! запрещает выход организатору" do
+    assert_no_difference("Participation.count") do
+      error = assert_raises(Event::RemoveParticipantError) do
+        @event.leave!(@organizer)
+      end
+      assert_equal "Организатор не может покинуть игру", error.message
+    end
+  end
+
+  test "leave! запрещает выход после жеребьёвки или при наличии назначений" do
+    alice = create_user
+    bob = create_user
+    @event.join(alice)
+    @event.join(bob)
+    @event.draw!
+
+    assert_no_difference("Participation.count") do
+      error = assert_raises(Event::RemoveParticipantError) do
+        @event.leave!(alice)
+      end
+      assert_equal "Нельзя покинуть игру после проведения жеребьёвки", error.message
+    end
+  end
 end

@@ -35,14 +35,20 @@ class Event < ApplicationRecord
   end
 
   def remove_participant!(participation)
-    transaction do
-      lock!
-      raise RemoveParticipantError, "Нельзя удалить участника после проведения жеребьёвки" unless before_draw?
-      raise RemoveParticipantError, "Участник не найден в этой игре" unless participation&.event_id == id
-      raise RemoveParticipantError, "Нельзя удалить организатора игры" if participation.user_id == organizer_id
+    destroy_participation!(
+      participation,
+      drawn_message: "Нельзя удалить участника после проведения жеребьёвки",
+      organizer_message: "Нельзя удалить организатора игры"
+    )
+  end
 
-      participation.destroy!
-    end
+  def leave!(user)
+    participation = participations.find_by(user: user)
+    destroy_participation!(
+      participation,
+      drawn_message: "Нельзя покинуть игру после проведения жеребьёвки",
+      organizer_message: "Организатор не может покинуть игру"
+    )
   end
 
   def draw!
@@ -62,6 +68,17 @@ class Event < ApplicationRecord
   end
 
   private
+
+  def destroy_participation!(participation, drawn_message:, organizer_message:)
+    transaction do
+      lock!
+      raise RemoveParticipantError, drawn_message unless before_draw?
+      raise RemoveParticipantError, "Участник не найден в этой игре" unless participation&.event_id == id
+      raise RemoveParticipantError, organizer_message if participation.user_id == organizer_id
+
+      participation.destroy!
+    end
+  end
 
   def has_assignments?
     participation_ids_scope = participations.select(:id)

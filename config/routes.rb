@@ -6,6 +6,7 @@ Rails.application.routes.draw do
 
   resources :events, only: %i[index show new create destroy] do
     post :draw, on: :member
+    delete :leave, on: :member
     resources :participations, only: :destroy
   end
   get  "join/:code", to: "joins#show",   as: :join

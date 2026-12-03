@@ -115,4 +115,39 @@ class SecretSantaSystemTest < ApplicationSystemTestCase
     assert_not Participation.exists?(alice_participation.id)
     assert alice_wish.reload.persisted?
   end
+
+  test "non-admin participant can confirm and leave an event before the draw" do
+    organizer = create(:user, nickname: "host_user")
+    alice = create(:user, nickname: "leaving_alice")
+    bob = create(:user, nickname: "staying_bob")
+    event = create(:event, organizer: organizer, name: "Holiday Exchange")
+    event.join(alice)
+    event.join(bob)
+    alice_participation = event.participations.find_by!(user: alice)
+    alice_wish = create(:wish, user: alice, title: "Кофемолка")
+
+    sign_in alice
+    visit event_path(event)
+
+    assert_button "Покинуть игру"
+    click_on "Покинуть игру"
+
+    within "#leave-modal" do
+      assert_text "Вы уверены, что хотите покинуть игру «Holiday Exchange»?"
+      click_on "Отмена"
+    end
+    assert Participation.exists?(alice_participation.id)
+
+    within "#leave-modal" do
+      click_on "Покинуть"
+    end
+
+    assert_text "Вы покинули игру «Holiday Exchange»"
+    assert_current_path events_path
+    assert_text "У вас пока нет активных игр"
+    assert_no_selector ".events-grid"
+    assert_not Participation.exists?(alice_participation.id)
+    assert alice_wish.reload.persisted?
+    assert_equal 2, event.reload.participations.count
+  end
 end
