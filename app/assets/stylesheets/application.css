@@ -462,6 +462,9 @@ input[readonly] {
     border-radius: 999px;
     font-size: 0.9rem;
     font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
 }
 
 .participant-chip.organizer {
@@ -469,6 +472,33 @@ input[readonly] {
     background-color: rgba(82, 107, 88, 0.1);
     color: var(--secondary);
     font-weight: 600;
+}
+
+.participant-remove {
+    display: inline-flex;
+    align-items: center;
+}
+
+.participant-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.3rem;
+    height: 1.3rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.participant-remove-btn:hover {
+    background-color: rgba(184, 58, 58, 0.14);
+    color: var(--danger);
 }
 
 /* --- Чат --- */

@@ -7,7 +7,8 @@ class EventsController < ApplicationController
 
   def show
     @event = current_user.events.find(params[:id])
-    @participation = @event.participations.find_by(user: current_user)
+    @participations = @event.participations.includes(:user).order(:created_at, :id)
+    @participation = @participations.find { |p| p.user_id == current_user.id }
     @santa_assignment = @participation&.assignment_as_santa
     @giftee_assignment = @participation&.assignment_as_giftee
     @santa_participation = @santa_assignment

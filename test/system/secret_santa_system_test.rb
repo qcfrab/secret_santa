@@ -78,4 +78,41 @@ class SecretSantaSystemTest < ApplicationSystemTestCase
     assert_current_path events_path
     assert_not Event.exists?(event.id)
   end
+
+  test "organizer can confirm and remove a participant before the draw" do
+    organizer = create(:user, nickname: "admin_user")
+    alice = create(:user, nickname: "alice_user")
+    bob = create(:user, nickname: "bob_user")
+    event = create(:event, organizer: organizer, name: "Office Party")
+    event.join(alice)
+    event.join(bob)
+    alice_participation = event.participations.find_by!(user: alice)
+    alice_wish = create(:wish, user: alice, title: "Книга")
+
+    sign_in organizer
+    visit event_path(event)
+
+    assert_text "Участников: 3"
+    assert_text "alice_user"
+    assert_text "bob_user"
+
+    within "#remove_modal_participation_#{alice_participation.id}" do
+      assert_text "Вы уверены, что хотите удалить участника alice_user из игры?"
+      click_on "Отмена"
+    end
+    assert Participation.exists?(alice_participation.id)
+
+    within "#remove_modal_participation_#{alice_participation.id}" do
+      click_on "Удалить"
+    end
+
+    assert_text "Участник alice_user удалён из игры"
+    assert_text "Участников: 2"
+    within ".participants-list" do
+      assert_no_text "alice_user"
+      assert_text "bob_user"
+    end
+    assert_not Participation.exists?(alice_participation.id)
+    assert alice_wish.reload.persisted?
+  end
 end

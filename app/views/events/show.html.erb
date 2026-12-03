@@ -19,14 +19,50 @@
     <% if @event.exchange_date %>
       <div>📅 <strong>Дата обмена:</strong> <%= @event.exchange_date %></div>
     <% end %>
-    <div>👥 <strong>Участников:</strong> <%= @event.users.count %></div>
+    <div>👥 <strong>Участников:</strong> <%= @participations.size %></div>
   </div>
 
-  <h3>Участники (<%= @event.users.count %>)</h3>
+  <h3>Участники (<%= @participations.size %>)</h3>
   <ul class="participants-list">
-    <% @event.users.each do |user| %>
-      <li class="participant-chip <%= 'organizer' if user == @event.organizer %>">
-        <%= user.display_name %><%= " ★ организатор" if user == @event.organizer %>
+    <% can_manage_participants = current_user == @event.organizer && @event.before_draw? %>
+    <% @participations.each do |participation| %>
+      <% user = participation.user %>
+      <% is_organizer = user.id == @event.organizer_id %>
+      <li class="participant-chip <%= 'organizer' if is_organizer %>" id="<%= dom_id(participation) %>">
+        <span><%= user.display_name %><%= " ★ организатор" if is_organizer %></span>
+        <% if can_manage_participants && !is_organizer %>
+          <% modal_id = dom_id(participation, :remove_modal) %>
+          <span class="participant-remove" data-controller="modal">
+            <button type="button"
+                    class="participant-remove-btn"
+                    title="Удалить участника <%= user.display_name %>"
+                    aria-label="Удалить участника <%= user.display_name %>"
+                    data-action="click->modal#open"
+                    onclick="const d = document.getElementById('<%= modal_id %>'); if (d && !d.open) d.showModal()">
+              &times;
+            </button>
+
+            <dialog id="<%= modal_id %>"
+                    class="modal-dialog"
+                    data-modal-target="dialog"
+                    data-action="click->modal#backdropClose"
+                    onclick="if (event.target === this) this.close()">
+              <div class="modal-card">
+                <h3 class="modal-title">Удаление участника</h3>
+                <p class="modal-body">Вы уверены, что хотите удалить участника <strong><%= user.display_name %></strong> из игры?</p>
+                <div class="modal-actions">
+                  <button type="button"
+                          class="btn btn-outline btn-sm"
+                          data-action="click->modal#close"
+                          onclick="this.closest('dialog').close()">
+                    Отмена
+                  </button>
+                  <%= button_to "Удалить", event_participation_path(@event, participation), method: :delete, class: "btn btn-danger btn-sm" %>
+                </div>
+              </div>
+            </dialog>
+          </span>
+        <% end %>
       </li>
     <% end %>
   </ul>
