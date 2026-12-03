@@ -150,4 +150,75 @@ class SecretSantaSystemTest < ApplicationSystemTestCase
     assert alice_wish.reload.persisted?
     assert_equal 2, event.reload.participations.count
   end
+
+  test "user can update nickname, email, password via navbar dropdown and delete account with confirmation" do
+    user = create(:user, nickname: "initial_nick", email: "initial@example.com", password: "password123")
+
+    sign_in user
+    visit root_path
+
+    # 1. Change nickname via header dropdown
+    within ".nav-user .user-dropdown" do
+      assert_button "initial_nick"
+      click_on "Изменить никнейм"
+    end
+    assert_current_path edit_account_nickname_path
+    assert_text "Текущий никнейм: initial_nick"
+
+    fill_in "Новый никнейм", with: "РусскийНик"
+    click_on "Сохранить никнейм"
+    assert_text "может содержать только латинские буквы, цифры и знак подчеркивания"
+    assert_equal "initial_nick", user.reload.nickname
+
+    fill_in "Новый никнейм", with: "updated_santa_77"
+    click_on "Сохранить никнейм"
+    assert_text "Никнейм успешно обновлён"
+    assert_equal "updated_santa_77", user.reload.nickname
+
+    # 2. Change email via header dropdown
+    within ".nav-user .user-dropdown" do
+      click_on "Изменить почту"
+    end
+    assert_current_path edit_account_email_path
+    fill_in "Новая электронная почта", with: "updated_mail@example.com"
+    fill_in "Текущий пароль", with: "password123"
+    click_on "Сохранить почту"
+    assert_text "Электронная почта успешно обновлена"
+    assert_equal "updated_mail@example.com", user.reload.email
+
+    # 3. Change password via header dropdown
+    within ".nav-user .user-dropdown" do
+      click_on "Изменить пароль"
+    end
+    assert_current_path edit_account_password_path
+    fill_in "Текущий пароль", with: "password123"
+    fill_in "Новый пароль", with: "newpassword456"
+    fill_in "Подтверждение нового пароля", with: "newpassword456"
+    click_on "Обновить пароль"
+    assert_text "Пароль успешно обновлён"
+    assert user.reload.valid_password?("newpassword456")
+
+    # 4. Sign out and sign back in with updated nickname and new password
+    within ".nav-user" do
+      click_on "Выйти"
+    end
+    visit new_user_session_path
+    fill_in "Электронная почта или никнейм", with: "UPDATED_SANTA_77"
+    fill_in "Пароль", with: "newpassword456"
+    click_button "Войти"
+    assert_text "Вход выполнен успешно."
+
+    # 5. Delete account with confirmation modal (cancel then confirm)
+    within "#delete-account-modal" do
+      assert_text "Вы уверены, что хотите удалить аккаунт?"
+      click_on "Отменить"
+    end
+    assert User.exists?(user.id)
+
+    within "#delete-account-modal" do
+      click_on "Удалить"
+    end
+    assert_text "Ваш аккаунт успешно удален."
+    assert_not User.exists?(user.id)
+  end
 end

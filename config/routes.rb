@@ -4,6 +4,12 @@ Rails.application.routes.draw do
   resources :wishes
   devise_for :users, path: ''
 
+  namespace :account do
+    resource :nickname, only: %i[edit update]
+    resource :email, only: %i[edit update]
+    resource :password, only: %i[edit update]
+  end
+
   resources :events, only: %i[index show new create destroy] do
     post :draw, on: :member
     delete :leave, on: :member

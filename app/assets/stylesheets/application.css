@@ -130,6 +130,94 @@ a:hover {
     color: var(--text-muted);
 }
 
+.user-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.user-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.user-dropdown-trigger:hover,
+.user-dropdown.is-open .user-dropdown-trigger {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.user-dropdown-caret {
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.user-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 220px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+    padding: 0.4rem 0;
+    z-index: 200;
+}
+
+.user-dropdown.is-open .user-dropdown-menu {
+    display: block;
+}
+
+.user-dropdown-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.55rem 1rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-main);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.user-dropdown-item:hover {
+    background-color: var(--accent-light);
+    color: var(--primary);
+}
+
+.user-dropdown-divider {
+    height: 1px;
+    background-color: var(--accent);
+    margin: 0.45rem 0.75rem;
+}
+
+.user-dropdown-danger {
+    color: var(--danger);
+    font-weight: 600;
+    margin-top: 0.1rem;
+}
+
+.user-dropdown-danger:hover {
+    background-color: rgba(184, 58, 58, 0.1);
+    color: var(--danger);
+}
+
 /* --- Контейнеры и шапки страниц --- */
 .container {
     max-width: 1040px;
