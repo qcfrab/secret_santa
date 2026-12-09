@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :organized_events, class_name: "Event", foreign_key: :organizer_id, dependent: :destroy
   has_many :participations, dependent: :destroy
   has_many :events, through: :participations
+  has_many :wish_reservations, dependent: :destroy
 
   attr_writer :login
 

@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     delete :leave, on: :member
     resources :participations, only: :destroy
   end
+  resources :wish_reservations, only: %i[create destroy]
   get  "join/:code", to: "joins#show",   as: :join
   post "join/:code", to: "joins#create"
   resources :assignments, only: :show do

@@ -13,6 +13,13 @@ class EventsController < ApplicationController
     @giftee_assignment = @participation&.assignment_as_giftee
     @santa_participation = @santa_assignment
     @giftee_participation = @giftee_assignment
+
+    if @santa_assignment.present?
+      wish_ids = @santa_assignment.giftee_wishes.pluck(:id)
+      @reservations_by_wish_id = WishReservation.where(wish_id: wish_ids).index_by(&:wish_id)
+    else
+      @reservations_by_wish_id = {}
+    end
   end
 
   def new

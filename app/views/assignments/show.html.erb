@@ -1,4 +1,5 @@
-<% is_santa = current_user.id == @assignment.santa.id %>
+<% is_santa = defined?(@is_santa) && !@is_santa.nil? ? @is_santa : (current_user.id == @assignment.santa.id) %>
+<% reservations_by_wish_id = @reservations_by_wish_id || {} %>
 
 <p><%= link_to "← Вернуться к игре «#{@assignment.event.name}»", @assignment.event %></p>
 
@@ -15,7 +16,20 @@
   <% if wishes.any? %>
     <div class="wishes-grid">
       <% wishes.each do |wish| %>
-        <%= render "wishes/wish", wish: wish %>
+        <div class="wish-item">
+          <%= render "wishes/wish", wish: wish %>
+
+          <% reservation = reservations_by_wish_id[wish.id] %>
+          <div style="margin-top: 0.5rem;">
+            <% if reservation.nil? %>
+              <%= button_to "Забронировать", wish_reservations_path(wish_id: wish.id), method: :post, class: "btn btn-primary btn-sm" %>
+            <% elsif reservation.user_id == current_user.id %>
+              <%= button_to "✓ Забронировано (снять)", wish_reservation_path(reservation), method: :delete, class: "btn btn-outline btn-sm" %>
+            <% else %>
+              <span class="badge badge-waiting">Уже забронировано</span>
+            <% end %>
+          </div>
+        </div>
       <% end %>
     </div>
 
