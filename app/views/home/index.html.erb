@@ -43,3 +43,61 @@
   </svg>
   <span class="festive-divider-line"></span>
 </div>
+
+<section class="info-notices" aria-label="Важная информация">
+  <div class="card notice-card" data-controller="countdown" data-countdown-target-value="2026-12-18T00:00:00+03:00">
+    <div class="notice-header">
+      <span class="badge badge-waiting">ВАЖНАЯ ИНФОРМАЦИЯ</span>
+      <span class="notice-date">Отключение 18 декабря</span>
+    </div>
+
+    <h2>Сайт скоро перестанет работать</h2>
+    <p class="notice-text">
+      Ребятки, этот сайт - это мой учебный проект в универе, который я выложила по приколу.
+      Но, чтобы сайт работал в интернете, нужно, конечно, платить деньги((
+      И я этот сайт выложила в интернет чисто на время бесплатного пробного периода.
+      Поэтому, когда бесплатный период истечёт - сайт перестанет работать.
+      Успейте провести жеребьёвку и забронировать подарки, которые вы дарите, до закрытия!!!
+    </p>
+
+    <div class="countdown-box" aria-live="polite">
+      <div class="countdown-item">
+        <span class="countdown-num" data-countdown-target="days">10</span>
+        <span class="countdown-label">дней</span>
+      </div>
+      <div class="countdown-item">
+        <span class="countdown-num" data-countdown-target="hours">00</span>
+        <span class="countdown-label">часов</span>
+      </div>
+      <div class="countdown-item">
+        <span class="countdown-num" data-countdown-target="minutes">00</span>
+        <span class="countdown-label">минут</span>
+      </div>
+      <div class="countdown-item">
+        <span class="countdown-num" data-countdown-target="seconds">00</span>
+        <span class="countdown-label">секунд</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card notice-card">
+    <h2>Проблема с фотками</h2>
+    <p class="notice-text">
+      Я выкатила обновление (на то, чтобы тайный санта мог бронировать подарок из вишлиста), но после этого обновления
+      слетели ваши фоточки в вишлистах(( В следующие разы такого не повторится, потому что я починила уже
+      сохранение фоток, но сейчас вам нужно будет заново их подгрузить
+    </p>
+  </div>
+
+  <div class="card notice-card">
+    <h2>Связь</h2>
+    <p class="notice-text">
+      Если на сайте что-то работает неправильно, где-то вылетают ошибки и даже если вам просто не нравится дизайн - пишите мне в тг
+      (а также подписывайтесь на тгк)
+    </p>
+    <div class="notice-links">
+      <%= link_to "Мой TG", "https://t.me/qcfrab", target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline btn-sm" %>
+      <%= link_to "ТГК", "https://t.me/zhannostr", target: "_blank", rel: "noopener noreferrer", class: "btn btn-outline btn-sm" %>
+    </div>
+  </div>
+</section>
